@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Central Financeira HubD2 — ECIMA</title>
+<meta name="theme-color" content="#01305A">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest?v=20261201">
+<link rel="icon" href="ecima-favicon.png">
+<link rel="apple-touch-icon" href="ecima-apple.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HubD2 ECIMA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="config.js?v=20261201"></script>
+<style>
+  :root { --verde:#172D4D; --azul:#0b2f55; --texto:#1f2a37; --suave:#5b6675; --fundo:#f3f6f9; --card:#fff; --borda:#dfe5ec; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fundo); color:var(--texto); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--borda); border-radius:18px; max-width:440px; width:100%; padding:28px 24px; text-align:center; box-shadow:0 8px 24px rgba(11,47,85,.08); }
+  .icone { width:96px; height:96px; border-radius:22px; display:block; margin:0 auto 16px; }
+  h1 { font-size:20px; margin:0 0 4px; color:var(--azul); }
+  .sub { margin:0 0 22px; color:var(--suave); font-size:14px; }
+  .btn { display:block; width:100%; padding:14px 16px; border-radius:12px; border:0; font-size:16px; font-weight:600; cursor:pointer; text-decoration:none; margin-top:10px; }
+  .prim { background:var(--verde); color:#fff; }
+  .sec { background:#fff; color:var(--azul); border:1px solid var(--borda); }
+  .hidden { display:none !important; }
+  .dica { text-align:left; background:#f2f4f8; border:1px solid #d6dce8; border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.5; margin-top:16px; }
+  .aviso { color:#8a5a00; background:#fff7e0; border:1px solid #f1dc9c; border-radius:12px; padding:12px 14px; font-size:14px; margin-top:12px; }
+  .abrindo { font-size:15px; color:var(--suave); }
+  .rodape { margin-top:20px; font-size:12px; color:var(--suave); }
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="icone" src="ecima-192.png" alt="HubD2 e ECIMA">
+  <h1>Central Financeira HubD2</h1>
+  <p class="sub">ECIMA · Controle de Pragas</p>
+
+  <div id="abrindo" class="hidden"><p class="abrindo">Abrindo a Central…</p></div>
+
+  <div id="pagina">
+    <button id="instalar" class="btn prim hidden" type="button">Instalar aplicativo</button>
+    <a id="abrir" class="btn sec" href="#">Abrir a Central</a>
+    <div id="dicaIphone" class="dica hidden">
+      <b>No iPhone:</b> toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.
+    </div>
+    <div id="dicaOutro" class="dica hidden">
+      Se o botão <b>Instalar aplicativo</b> não aparecer: no Chrome, abra o menu <b>⋮</b> e toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.
+    </div>
+    <div id="semLink" class="aviso hidden">O link da Central ainda não foi configurado nesta página.</div>
+  </div>
+
+  <p class="rodape">HubD2 · Gestão Empresarial Consultiva</p>
+</main>
+<script>
+(function () {
+  var link = (window.LINK_CENTRAL || '').trim();
+  var noApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || /[?&]app=1/.test(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+
+  if (!link) { $('semLink').classList.remove('hidden'); $('abrir').classList.add('hidden'); return; }
+  $('abrir').href = link;
+
+  if (noApp) {
+    $('pagina').classList.add('hidden');
+    $('abrindo').classList.remove('hidden');
+    location.replace(link);
+    return;
+  }
+
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) { $('dicaIphone').classList.remove('hidden'); }
+
+  var pedido = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); pedido = e;
+    $('instalar').classList.remove('hidden'); $('dicaOutro').classList.add('hidden');
+  });
+  $('instalar').addEventListener('click', function () {
+    if (!pedido) return;
+    pedido.prompt();
+    pedido.userChoice.finally(function () { pedido = null; $('instalar').classList.add('hidden'); });
+  });
+  window.addEventListener('appinstalled', function () { $('instalar').classList.add('hidden'); });
+  if (!ios) { setTimeout(function () { if (!pedido) $('dicaOutro').classList.remove('hidden'); }, 2500); }
+})();
+</script>
+</body>
+</html>
